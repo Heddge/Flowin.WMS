@@ -176,6 +176,11 @@ Accept: application/json
 }
 ###
 
+// TODO delete extra info from this get request
+###
+GET http://localhost:8081/api/bins/20/balance
+###
+
 ###
 GET http://localhost:8081/api/skus
 ###

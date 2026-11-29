@@ -44,4 +44,10 @@ public class InventoryController {
     {
         return ResponseEntity.status(201).body(service.addSkuToBin(id, request));
     }
+
+    @PostMapping("/api/areas/{id}/add-sku")
+    public ResponseEntity<InventoryDto.LocationInventoryResponse> addSkuToArea(@Valid @PathVariable("id") Integer id, @Valid @RequestBody InventoryDto.InventoryRequest request)
+    {
+        return ResponseEntity.status(201).body(service.addSkuToArea(id, request));
+    }
 }

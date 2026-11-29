@@ -197,4 +197,23 @@ public class InventoryService {
         return mapper.locationBalanceToInventoryResponse(locationBalanceRepository.getByLocationBalanceId(
                 new LocationBalanceId(binId, request.skuId())));
     }
+
+    public InventoryDto.LocationInventoryResponse addSkuToArea(Integer areaId, InventoryDto.InventoryRequest request)
+    {
+        if (areaId == null || areaId < 1)
+            throw new InvalidArgumentException(
+                    "ERROR: binId was null or less than 1.",
+                    "ARGUMENT: binId",
+                    "PLACED: InventoryService::addSkuToArea"
+            );
+
+        if (request == null)
+            throw new InvalidArgumentException(
+                    "ERROR: Request was null.",
+                    "ARGUMENT: Request",
+                    "PLACED: InventoryService::addSkuToArea"
+            );
+
+        return null;
+    }
 }

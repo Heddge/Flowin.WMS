@@ -1,5 +1,6 @@
 package com.flowin.wms.inventory;
 
+import com.flowin.wms.area.Area;
 import com.flowin.wms.area.AreaService;
 import com.flowin.wms.bin.Bin;
 import com.flowin.wms.bin.BinDto;
@@ -214,6 +215,27 @@ public class InventoryService {
                     "PLACED: InventoryService::addSkuToArea"
             );
 
-        return null;
+        Area area = areaService.getAreaByIdEntity(areaId);
+
+        if (!area.getStoragePlace().getIsActive())
+            throw new NeededEntityDisabledException(
+                    String.format("ERROR: Area`s storage place with id %d is deactivated", request.locationId()),
+                    String.format("ENTITY: Storage place with id %d", request.locationId()),
+                    "PLACED: InventoryService::addSkuToArea"
+            );
+
+        if (balanceRepository.existsById(request.skuId()))
+        {
+            Balance balance = balanceRepository.getBySkuId(request.skuId());
+            balance.increaseCount(request.count());
+        }
+        else
+        {
+            CatalogueSku sku = catalogueSkuService.getSkuById(request.skuId());
+            Balance balance = new Balance(sku, 0, request.count());
+            balanceRepository.save(balance);
+        }
+
+        
     }
 }

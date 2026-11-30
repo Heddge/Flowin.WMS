@@ -65,6 +65,12 @@ public class AreaService {
     @Transactional(readOnly = true)
     public AreaResponse getAreaById(Integer id)
     {
+        return mapper.toAreaResponse(getAreaByIdEntity(id));
+    }
+
+    @Transactional(readOnly = true)
+    public Area getAreaByIdEntity(Integer id)
+    {
         if (id == null || id < 1)
             throw new InvalidArgumentException(
                     "ERROR: Argument was null or less than 1.",
@@ -81,7 +87,7 @@ public class AreaService {
                     "PLACED: AreaService::getAreaById."
             );
 
-        return mapper.toAreaResponse(response.get());
+        return response.get();
     }
 
     @Transactional

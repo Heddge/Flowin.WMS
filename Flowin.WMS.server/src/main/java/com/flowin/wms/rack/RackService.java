@@ -106,7 +106,7 @@ public class RackService {
             );
 
         repository.getRelatedShelves(rackId).stream().map(x->shelfService.deactivateShelf(x.getShelfId()));
-
+        response.get().deactivateRack();
         return mapper.toRackResponse(response.get());
     }
 }

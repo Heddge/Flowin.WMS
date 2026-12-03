@@ -150,4 +150,16 @@ public class GlobalExceptionController {
                 )
         );
     }
-}
+
+    @ExceptionHandler(ThereAreSkusInPlaceException.class)
+    public ResponseEntity<ExceptionResponses.ThereAreSkusInPlaceResponse> handleThereAreSkusInPlaceException(
+            ThereAreSkusInPlaceException exception)
+    {
+        return ResponseEntity.status(422).body(
+                new ExceptionResponses.ThereAreSkusInPlaceResponse(
+                        422,
+                        exception.getExceptionMessage(),
+                        exception.getWhereAreSkusFound()
+                )
+        );
+    }

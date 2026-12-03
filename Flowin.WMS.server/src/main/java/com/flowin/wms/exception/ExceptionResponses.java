@@ -72,4 +72,11 @@ public class ExceptionResponses {
             String notEnoughIn
     ){
     }
+
+    public record ThereAreSkusInPlaceResponse(
+            int code,
+            String message,
+            String whereAre
+    ){
+    }
 }

@@ -6,12 +6,14 @@ import com.flowin.wms.bin.Bin;
 import com.flowin.wms.bin.BinDto;
 import com.flowin.wms.bin.BinService;
 import com.flowin.wms.cataloguesku.CatalogueSku;
+import com.flowin.wms.cataloguesku.CatalogueSkuMapper;
 import com.flowin.wms.cataloguesku.CatalogueSkuService;
 import com.flowin.wms.exception.EntityNotFoundException;
 import com.flowin.wms.exception.InvalidArgumentException;
 import com.flowin.wms.exception.NeededEntityDisabledException;
 import com.flowin.wms.exception.NotEnoughSpaceException;
 import com.flowin.wms.location.Location;
+import com.flowin.wms.location.LocationMapper;
 import com.flowin.wms.location.LocationService;
 import com.flowin.wms.storageplace.StoragePlaceService;
 import org.springframework.stereotype.Service;
@@ -33,10 +35,12 @@ public class InventoryService {
     private final StoragePlaceService storagePlaceService;
 
     private final InventoryMapper mapper;
+    private final LocationMapper locationMapper;
+    private final CatalogueSkuMapper catalogueSkuMapper;
 
     public InventoryService(BalanceRepository balRepo, LocationBalanceRepository lbRepo,
                             InventoryMapper iMap, BinService binS, StoragePlaceService sps,
-                            AreaService as, LocationService ls, CatalogueSkuService css)
+                            AreaService as, LocationService ls, CatalogueSkuService css, LocationMapper locationMapper, CatalogueSkuMapper catalogueSkuMapper)
     {
         balanceRepository = balRepo;
         locationBalanceRepository = lbRepo;
@@ -46,6 +50,8 @@ public class InventoryService {
         areaService = as;
         locationService = ls;
         catalogueSkuService = css;
+        this.locationMapper = locationMapper;
+        this.catalogueSkuMapper = catalogueSkuMapper;
     }
 
     public List<InventoryDto.InventoryResponse> getInventory()
@@ -199,6 +205,7 @@ public class InventoryService {
                 new LocationBalanceId(binId, request.skuId())));
     }
 
+    @Transactional
     public InventoryDto.LocationInventoryResponse addSkuToArea(Integer areaId, InventoryDto.InventoryRequest request)
     {
         if (areaId == null || areaId < 1)
@@ -215,9 +222,8 @@ public class InventoryService {
                     "PLACED: InventoryService::addSkuToArea"
             );
 
-        Area area = areaService.getAreaByIdEntity(areaId);
 
-        if (!area.getStoragePlace().getIsActive())
+        if (!storagePlaceService.getStoragePlaceById(areaId).isActive())
             throw new NeededEntityDisabledException(
                     String.format("ERROR: Area`s storage place with id %d is deactivated", request.locationId()),
                     String.format("ENTITY: Storage place with id %d", request.locationId()),
@@ -236,6 +242,24 @@ public class InventoryService {
             balanceRepository.save(balance);
         }
 
-        
+        LocationBalanceId locationBalanceId = new LocationBalanceId(areaId, request.skuId());
+        if (locationBalanceRepository.existsByLocationBalanceId(locationBalanceId))
+        {
+            LocationBalance locationBalance =  locationBalanceRepository.getByLocationBalanceId(locationBalanceId);
+            locationBalance.increaseCount(request.count());
+        }
+        else
+        {
+            Location location = locationService.getLocationByIdEntity(areaId);
+            CatalogueSku sku = catalogueSkuService.getSkuById(request.skuId());
+            LocationBalance locationBalance = new LocationBalance(locationBalanceId, location,
+                    sku, 0, request.count());
+            locationBalanceRepository.save(locationBalance);
+            return new InventoryDto.LocationInventoryResponse(locationMapper.toLocationResponse(location),
+                    catalogueSkuMapper.toCatalogueSkuResponse(sku), 0, request.count());
+        }
+
+        return new InventoryDto.LocationInventoryResponse(locationService.getLocationById(areaId),
+                catalogueSkuService.getSkuByIdDto(request.skuId()), 0, request.count());
     }
 }

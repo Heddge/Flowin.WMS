@@ -264,6 +264,109 @@ Accept: application/json
 ###
 
 ###
+POST http://localhost:8081/api/storageplaces
+Content-Type: application/json
+Accept: application/json
+
+{
+  "needWorkArea": true,
+  "storagePlaceInfo": "staging area"
+}
+###
+
+###
+POST http://localhost:8081/api/areas
+Content-Type: application/json
+Accept: application/json
+
+{
+  "warehouseId": 1,
+  "areaId": 21,
+  "areaType": "staging area"
+}
+###
+
+###
+GET http://localhost:8081/api/areatypes
+###
+
+###
+GET http://localhost:8081/api/warehouses
+###
+
+###
+POST http://localhost:8081/api/locations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "storagePlaceId": 8,
+  "address": "staging area"
+}
+###
+
+###
+POST http://localhost:8081/api/areas/8/add-sku
+Content-Type: application/json
+Accept: application/json
+
+{
+  "locationId": 8,
+  "skuId": 28,
+  "weight": 1000,
+  "volume": 1000,
+  "count": 1
+}
+###
+
+###
+GET http://localhost:8081/api/skus
+###
+
+###
+POST http://localhost:8081/api/skus
+Content-Type: application/json
+Accept: application/json
+
+{
+  "skuName": "BonAqua Sparkling 0.5L",
+  "skuCategoryName": "Food",
+  "volume": 500,
+  "weight": 500,
+  "height": 15,
+  "length": 10,
+  "width": 10,
+  "isActive": true
+}
+###
+
+###
+POST http://localhost:8081/api/skucategories
+Content-Type: application/json
+Accept: application/json
+
+{
+  "skuCategoryName": "Food"
+}
+###
+
+###
+GET http://localhost:8081/api/skucategories
+###
+
+###
+GET http://localhost:8081/api/areas
+###
+
+###
+DELETE http://localhost:8081/api/storageplaces/21
+###
+
+###
+GET http://localhost:8081/api/storageplaces
+###
+
+###
 GET http://localhost:8081/api/zones
 
 ###

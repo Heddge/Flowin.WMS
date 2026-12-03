@@ -2,6 +2,7 @@ package com.flowin.wms.bin;
 
 import com.flowin.wms.exception.InvalidArgumentException;
 import com.flowin.wms.exception.NotEnoughSpaceException;
+import com.flowin.wms.exception.ThereAreSkusInPlaceException;
 import com.flowin.wms.shelf.Shelf;
 import com.flowin.wms.storageplace.StoragePlace;
 import jakarta.persistence.*;
@@ -173,5 +174,18 @@ public class Bin
             );
 
         this.occupiedWeight += value;
+    }
+
+    public Boolean deactivateBin()
+    {
+        if (this.occupiedCount != 0)
+            throw new ThereAreSkusInPlaceException(
+                    "ERROR: There are skus in bin.",
+                    String.format("WHERE: Bin with id %d", this.binId),
+                    "PLACE: Entity method."
+            );
+
+        this.getStoragePlace().deactivate();
+        return true;
     }
 }

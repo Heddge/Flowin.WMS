@@ -56,4 +56,9 @@ public class Zone {
     public WorkArea getZoneWorkArea() {
         return zoneWorkArea;
     }
+
+    public void deactivateZone()
+    {
+        this.zoneWorkArea.deactivateWorkArea();
+    }
 }

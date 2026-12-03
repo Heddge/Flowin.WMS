@@ -32,4 +32,10 @@ public class ZoneController {
     {
         return ResponseEntity.status(201).body(service.postZone(zoneRequest));
     }
+
+    @DeleteMapping("/api/zones/{id}")
+    public ResponseEntity<ZoneDto.ZoneResponse> deactivateZone(@Valid @PathVariable("id") Integer id)
+    {
+        return ResponseEntity.status(200).body(service.deactivateZone(id));
+    }
 }

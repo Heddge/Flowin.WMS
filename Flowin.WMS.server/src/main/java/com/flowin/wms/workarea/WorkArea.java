@@ -27,6 +27,7 @@ public class WorkArea {
     public Boolean getIsActive() {return isActive;}
     public void deactivateWorkArea()
     {
+        // TODO Add checking open tasks before deactivating
         this.isActive = false;
     }
 }

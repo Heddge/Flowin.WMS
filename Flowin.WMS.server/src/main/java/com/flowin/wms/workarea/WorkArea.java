@@ -25,4 +25,8 @@ public class WorkArea {
     public Long getId() {return workAreaId;}
     public String getName() {return workAreaName;}
     public Boolean getIsActive() {return isActive;}
+    public void deactivateWorkArea()
+    {
+        this.isActive = false;
+    }
 }

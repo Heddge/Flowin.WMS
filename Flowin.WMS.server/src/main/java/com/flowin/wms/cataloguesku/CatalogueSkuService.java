@@ -76,8 +76,8 @@ public class CatalogueSkuService {
                     "catalogueSkuRequest",
                     "placed -> CatalogueSkuService::postSkuToSkus(CatalogueSkuRequest).");
 
-        SkuCategoryDto.SkuCategoryResponse skuCategory = skuCategoryService.getCategoryByName(catalogueSkuRequest.skuCategoryName());
-
+//        SkuCategoryDto.SkuCategoryResponse skuCategory = skuCategoryService.getCategoryByName(catalogueSkuRequest.skuCategoryName());
+        SkuCategory skuCategory = skuCategoryService.getCategoryEntityByName(catalogueSkuRequest.skuCategoryName());
         if (skuCategory == null)
             throw new CategoryNotFoundException(
                     String.format("There isn`t category with name %s", catalogueSkuRequest.skuCategoryName()),
@@ -86,7 +86,7 @@ public class CatalogueSkuService {
             );
 
         CatalogueSku catalogueSku = new CatalogueSku(
-                catalogueSkuRequest.skuName(), new SkuCategory(skuCategory.skuCategoryName()),
+                catalogueSkuRequest.skuName(), skuCategory,
                 catalogueSkuRequest.volume(), catalogueSkuRequest.weight(),
                 catalogueSkuRequest.height(), catalogueSkuRequest.width(),
                 catalogueSkuRequest.length(), catalogueSkuRequest.isActive());

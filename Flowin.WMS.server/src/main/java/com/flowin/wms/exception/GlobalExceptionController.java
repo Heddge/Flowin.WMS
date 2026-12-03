@@ -12,8 +12,7 @@ public class GlobalExceptionController {
     @ExceptionHandler(InvalidArgumentException.class)
     public ResponseEntity<ExceptionResponses.ArgumentResponse> handleInvalidArgumentException(
             InvalidArgumentException exception
-    )
-    {
+    ) {
         return ResponseEntity.badRequest().body(
                 new ExceptionResponses.ArgumentResponse(400,
                         exception.getExceptionMessage(),
@@ -25,8 +24,7 @@ public class GlobalExceptionController {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ExceptionResponses.ValidatingResponse> handleMethodArgumentNotValidException(
             MethodArgumentNotValidException exception
-    )
-    {
+    ) {
         return ResponseEntity.badRequest().body(
                 new ExceptionResponses.ValidatingResponse(400,
                         exception.getMessage(),
@@ -38,8 +36,7 @@ public class GlobalExceptionController {
     @ExceptionHandler(CategoryNotFoundException.class)
     public ResponseEntity<ExceptionResponses.CategoryResponse> handleCategoryNotFoundException(
             CategoryNotFoundException exception
-    )
-    {
+    ) {
         return ResponseEntity.badRequest().body(
                 new ExceptionResponses.CategoryResponse(404,
                         exception.getMessage(),
@@ -50,8 +47,7 @@ public class GlobalExceptionController {
     @ExceptionHandler(SkuNotFoundException.class)
     public ResponseEntity<ExceptionResponses.NotFoundResponse> handleSkuNotFoundException(
             SkuNotFoundException exception
-    )
-    {
+    ) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
                 new ExceptionResponses.NotFoundResponse(404,
                         exception.getMessage(),
@@ -62,8 +58,7 @@ public class GlobalExceptionController {
     @ExceptionHandler(SavingFailException.class)
     public ResponseEntity<ExceptionResponses.SavingFailResponse> handleSavingFailException(
             SavingFailException exception
-    )
-    {
+    ) {
         return ResponseEntity.internalServerError().body(
                 new ExceptionResponses.SavingFailResponse(409,
                         exception.getMessage(),
@@ -74,8 +69,7 @@ public class GlobalExceptionController {
 
     @ExceptionHandler(WorkAreaNotFoundException.class)
     public ResponseEntity<ExceptionResponses.NotFoundResponse> handleWorkAreaNotFoundException(
-            WorkAreaNotFoundException exception)
-    {
+            WorkAreaNotFoundException exception) {
         return ResponseEntity.status(404).body(
                 new ExceptionResponses.NotFoundResponse(
                         404, exception.getExceptionMessage(), exception.getExceptionFinder()
@@ -86,8 +80,7 @@ public class GlobalExceptionController {
     @ExceptionHandler(DeletingFailException.class)
     public ResponseEntity<ExceptionResponses.DeletingFailResponse> handleDeletingFailException(
             DeletingFailException exception
-    )
-    {
+    ) {
         return ResponseEntity.badRequest().body(
                 new ExceptionResponses.DeletingFailResponse(
                         400,
@@ -99,8 +92,7 @@ public class GlobalExceptionController {
 
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ExceptionResponses.EntityNotFoundResponse> handleEntityNotFoundException(
-            EntityNotFoundException exception)
-    {
+            EntityNotFoundException exception) {
         return ResponseEntity.status(404).body(
                 new ExceptionResponses.EntityNotFoundResponse(
                         404,
@@ -112,8 +104,7 @@ public class GlobalExceptionController {
 
     @ExceptionHandler(PresenceOfDependentEntitiesException.class)
     public ResponseEntity<ExceptionResponses.PresenceOfDependentEntitiesResponse> handlePresenceOfDependentException(
-            PresenceOfDependentEntitiesException exception)
-    {
+            PresenceOfDependentEntitiesException exception) {
         return ResponseEntity.status(424).body(
                 new ExceptionResponses.PresenceOfDependentEntitiesResponse(
                         424,
@@ -126,8 +117,7 @@ public class GlobalExceptionController {
     @ExceptionHandler(NeededEntityDisabledException.class)
     public ResponseEntity<ExceptionResponses.NeededEntityDisabledResponse> handleNeededEntityDesabledException(
             NeededEntityDisabledException exception
-    )
-    {
+    ) {
         return ResponseEntity.status(422).body(
                 new ExceptionResponses.NeededEntityDisabledResponse(
                         422,
@@ -140,8 +130,7 @@ public class GlobalExceptionController {
     @ExceptionHandler(NotEnoughSpaceException.class)
     public ResponseEntity<ExceptionResponses.NotEnoughSpaceResponse> handleNotEnoughSpaceException(
             NotEnoughSpaceException exception
-    )
-    {
+    ) {
         return ResponseEntity.status(400).body(
                 new ExceptionResponses.NotEnoughSpaceResponse(
                         400,
@@ -153,8 +142,7 @@ public class GlobalExceptionController {
 
     @ExceptionHandler(ThereAreSkusInPlaceException.class)
     public ResponseEntity<ExceptionResponses.ThereAreSkusInPlaceResponse> handleThereAreSkusInPlaceException(
-            ThereAreSkusInPlaceException exception)
-    {
+            ThereAreSkusInPlaceException exception) {
         return ResponseEntity.status(422).body(
                 new ExceptionResponses.ThereAreSkusInPlaceResponse(
                         422,
@@ -163,3 +151,4 @@ public class GlobalExceptionController {
                 )
         );
     }
+}

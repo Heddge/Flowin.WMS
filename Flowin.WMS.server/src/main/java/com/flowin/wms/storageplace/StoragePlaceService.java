@@ -128,7 +128,7 @@ public class StoragePlaceService {
 
         if (repository.getRelatedPlaceSkuCount(id) != 0)
             throw new ThereAreSkusInPlaceException(
-                    "ERROR: There are skus in storage place.",
+                    "ERROR: There are SKUs in storage place.",
                     String.format("WHERE: Storage place with id %d", id),
                     "PLACED: StoragePlaceService::deactivateStoragePlace"
             );

@@ -20,6 +20,6 @@ public interface StoragePlaceRepository extends JpaRepository<StoragePlace, Inte
     @NativeQuery("select (select count(*) from bins b where b.bin_id = :id) + (select count(*) from areas a where a.area_id = :id)")
     public Integer getCountOfRelatedEntitiesById(Integer id);
 
-    @Query("select count(a.count) from LocationBalance a where a.location.locationId = :id")
+    @Query("select sum(a.count) from LocationBalance a where a.location.locationId = :id")
     public Integer getRelatedPlaceSkuCount(Integer id);
 }

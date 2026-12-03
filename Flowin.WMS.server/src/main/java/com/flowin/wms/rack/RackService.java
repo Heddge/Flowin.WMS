@@ -2,6 +2,8 @@ package com.flowin.wms.rack;
 
 import com.flowin.wms.exception.EntityNotFoundException;
 import com.flowin.wms.exception.InvalidArgumentException;
+import com.flowin.wms.shelf.Shelf;
+import com.flowin.wms.shelf.ShelfService;
 import com.flowin.wms.zone.ZoneService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,12 +16,15 @@ public class RackService {
     private final RackRepository repository;
     private final ZoneService zoneService;
     private final RackMapper mapper;
+    private final ShelfService shelfService;
 
-    public RackService(RackRepository repo, RackMapper map, ZoneService _zoneService)
+    public RackService(RackRepository repo, RackMapper map, ZoneService _zoneService,
+                       ShelfService sService)
     {
         repository = repo;
         mapper = map;
         zoneService = _zoneService;
+        shelfService = sService;
     }
 
     @Transactional(readOnly = true)
@@ -81,4 +86,27 @@ public class RackService {
     }
 
     // TODO: Add deactivation method (delete) that checking SKUs in bins in this rack.
+    @Transactional
+    public RackDto.RackResponse deactivateRack(Integer rackId)
+    {
+        if (rackId == null || rackId < 1)
+            throw new InvalidArgumentException(
+                    "ERROR: RackId was null or less than 1.",
+                    "ARGUMENT: RackId",
+                    "PLACED: RackService::deactivateRack"
+            );
+
+        var response = repository.findById(rackId);
+
+        if (response.isEmpty())
+            throw new EntityNotFoundException(
+                    String.format("ERROR: There isn't rack with id %d", rackId),
+                    String.format("ENTITY: Rack with id %d", rackId),
+                    "PLACED: RackService::deactivateRack."
+            );
+
+        repository.getRelatedShelves(rackId).stream().map(x->shelfService.deactivateShelf(x.getShelfId()));
+
+        return mapper.toRackResponse(response.get());
+    }
 }

@@ -32,4 +32,11 @@ public class RackController {
     {
         return ResponseEntity.status(201).body(service.postRack(request));
     }
+
+
+    @DeleteMapping("/api/racks/{id}")
+    public ResponseEntity<RackDto.RackResponse> deactivateRack(@Valid @PathVariable("id") Integer id)
+    {
+        return ResponseEntity.status(200).body(service.deactivateRack(id));
+    }
 }

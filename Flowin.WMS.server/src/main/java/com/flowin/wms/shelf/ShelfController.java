@@ -32,4 +32,10 @@ public class ShelfController {
     {
         return ResponseEntity.status(201).body(service.postShelf(request));
     }
+
+    @DeleteMapping("/api/shelves/{id}")
+    public ResponseEntity<ShelfDto.ShelfResponse> deactivateShelf(@Valid @PathVariable("id") Integer id)
+    {
+        return ResponseEntity.status(200).body(service.deactivateShelf(id));
+    }
 }

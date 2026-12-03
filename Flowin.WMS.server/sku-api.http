@@ -393,6 +393,8 @@ Accept: application/json
 
 
 
+
+
 ###
 DELETE http://localhost:8081/api/skucategories/name/Accessoriessssss
 Content-Type: application/json

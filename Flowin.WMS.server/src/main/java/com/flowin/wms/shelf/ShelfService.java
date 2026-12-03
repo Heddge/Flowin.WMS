@@ -1,7 +1,9 @@
 package com.flowin.wms.shelf;
 
+import com.flowin.wms.bin.Bin;
 import com.flowin.wms.exception.EntityNotFoundException;
 import com.flowin.wms.exception.InvalidArgumentException;
+import com.flowin.wms.exception.ThereAreSkusInPlaceException;
 import com.flowin.wms.rack.RackService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,4 +82,34 @@ public class ShelfService {
     }
 
     // TODO: Add deactivation method (delete) that checking SKUs in bins in this shelf.
+    @Transactional
+    public ShelfDto.ShelfResponse deactivateShelf(Integer shelfId)
+    {
+        if (shelfId == null || shelfId < 1)
+            throw new InvalidArgumentException(
+                    "ERROR: ShelfId was null or less than one.",
+                    "ARGUMENT: ShelfId",
+                    "PLACED: ShelfService::deactivateShelf"
+            );
+
+        var response = repository.findById(shelfId);
+
+        if (response.isEmpty())
+            throw new EntityNotFoundException(
+                    "ERROR: Shelf hadn`t been found.",
+                    String.format("ENTITY: Shelf with id %d.",shelfId),
+                    "PLACED: ShelfService::deactivateShelf"
+            );
+
+//        if (repository.checkCountOfSkusInRelatedBins(shelfId) != 0)
+//            throw new ThereAreSkusInPlaceException(
+//                    "ERROR: There are skus in related bins",
+//                    String.format("WHERE: In this shelf`s with id %d bins.", shelfId),
+//                    "PLACED: ShelfService::deactivateShelf"
+//            );
+
+        repository.getRelatedBins(shelfId).stream().map(Bin::deactivateBin);
+        response.get().deactivateShelf();
+        return mapper.toShelfResponse(response.get());
+    }
 }

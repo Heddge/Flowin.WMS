@@ -1,13 +1,12 @@
 package com.flowin.wms.storageplace;
 
 import com.flowin.wms.exception.SavingFailException;
+import com.flowin.wms.exception.ThereAreSkusInPlaceException;
 import com.flowin.wms.storageplace.StoragePlaceDto.*;
 import com.flowin.wms.exception.EntityNotFoundException;
 import com.flowin.wms.exception.InvalidArgumentException;
 import com.flowin.wms.workarea.WorkArea;
-import com.flowin.wms.workarea.WorkAreaDto;
 import com.flowin.wms.workarea.WorkAreaService;
-import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,15 +18,13 @@ public class StoragePlaceService {
     private final StoragePlaceRepository repository;
     private final StoragePlaceMapper mapper;
     private final WorkAreaService workAreaService;
-    private final EntityManager entityManager;
 
-    public StoragePlaceService(StoragePlaceRepository repo, EntityManager entMan,
+    public StoragePlaceService(StoragePlaceRepository repo,
                                StoragePlaceMapper map, WorkAreaService was)
     {
         repository = repo;
         mapper = map;
         workAreaService = was;
-        entityManager = entMan;
     }
 
     public List<StoragePlaceResponse> getStoragePlaces()
@@ -81,7 +78,7 @@ public class StoragePlaceService {
                     "PLACED: StoragePlaceService::postStoragePlace."
             );
 
-//        System.out.println("trying get new id");
+//        System.out.println("trying to get new id");
 //        var newId = repository.getNewId();
 //        System.out.println("got new id");
 //        entityManager.persist(new StoragePlace(request.storagePlaceInfo(), true));
@@ -92,15 +89,15 @@ public class StoragePlaceService {
 
         if (request.needWorkArea())
         {
-            System.out.println("needing workArea");
+//            System.out.println("needing workArea");
             var workAreaResponse = workAreaService.getWorkAreaByIdOptionalEntity(requesting.getId().intValue());
-            System.out.println("checking extisting workArea");
+//            System.out.println("checking existing workArea");
             if (workAreaResponse.isEmpty())
             {
-                System.out.println("workarea doesnt exist");
+//                System.out.println("WorkArea doesnt exist");
                 var workAreaRequest = new WorkArea(requesting.getId(), request.storagePlaceInfo(), true);
                 if (workAreaService.postWorkAreaFromEntity(workAreaRequest) == null) {
-                    System.out.println("workarea saving failed");
+//                    System.out.println("WorkArea saving failed");
 
                     throw new SavingFailException(
                             String.format("ERROR: Entity workArea for storage place with id %d saving failed", requesting.getId().intValue()),
@@ -109,10 +106,10 @@ public class StoragePlaceService {
                     );
 
                 }
-                    System.out.println("workarea saved");
+//                    System.out.println("WorkArea saved");
             }
         }
-        System.out.println("nice!");
+//        System.out.println("nice!");
 
         return new StoragePlaceDto.StoragePlaceResponse(requesting.getId(),
                 request.storagePlaceInfo(), true);
@@ -127,8 +124,14 @@ public class StoragePlaceService {
                     "PLACED: StoragePlaceService::deactivateStoragePlace."
             );
 
-        // TODO add checking linked Areas and Bins and SKUs in them.
-        //  Also checking unfinished task with these storage places.
+        // TODO Add checking unfinished task with these storage places.
+
+        if (repository.getRelatedPlaceSkuCount(id) != 0)
+            throw new ThereAreSkusInPlaceException(
+                    "ERROR: There are skus in storage place.",
+                    String.format("WHERE: Storage place with id %d", id),
+                    "PLACED: StoragePlaceService::deactivateStoragePlace"
+            );
 
         StoragePlace required_place = getStoragePlaceByIdEntity(id);
         required_place.deactivate();

@@ -5,7 +5,6 @@ import com.flowin.wms.storageplace.StoragePlace;
 import com.flowin.wms.workarea.WorkArea;
 import com.flowin.wms.warehouse.Warehouse;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 @Entity

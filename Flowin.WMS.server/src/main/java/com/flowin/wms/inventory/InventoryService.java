@@ -222,6 +222,12 @@ public class InventoryService {
                     "PLACED: InventoryService::addSkuToArea"
             );
 
+        if (!areaService.isAreaExists(areaId))
+            throw new EntityNotFoundException(
+                    "ERROR: Area doesn't exist",
+                    String.format("ENTITY: Area with id %d.", areaId),
+                    "PLACED: InventoryService::addSkuToArea"
+            );
 
         if (!storagePlaceService.getStoragePlaceById(areaId).isActive())
             throw new NeededEntityDisabledException(

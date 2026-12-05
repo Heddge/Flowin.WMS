@@ -118,7 +118,6 @@ public class InventoryService {
     @Transactional
     public InventoryDto.LocationInventoryResponse addSkuToBin(Integer binId, InventoryDto.InventoryRequest request)
     {
-//        System.console().printf("HELLO");
         if (binId == null || binId < 1)
             throw new InvalidArgumentException(
                     "ERROR: binId was null or less than 1.",
@@ -133,7 +132,12 @@ public class InventoryService {
                     "PLACED: InventoryService::addSkuToBin"
             );
 
-        if (!catalogueSkuService.getIsSkuActive(request.skuId()))
+        CatalogueSku sku = catalogueSkuService.getSkuById(request.skuId());
+        Integer neededCount = request.count();
+        Integer neededWeight = sku.getWeight()*neededCount;
+        Integer neededVolume = sku.getVolume()*neededCount;
+
+        if (!sku.getIsActive())
             throw new NeededEntityDisabledException(
                     "ERROR: Request`s Sku is deactivated",
                     String.format("ENTITY: Sku with code %d", request.skuId()),
@@ -144,46 +148,43 @@ public class InventoryService {
 
         if (!bin.getStoragePlace().getIsActive())
             throw new NeededEntityDisabledException(
-                    String.format("ERROR: Bin`s storage place with id %d is deactivated", request.locationId()),
-                    String.format("ENTITY: Storage place with id %d", request.locationId()),
+                    String.format("ERROR: Bin`s storage place with id %d is deactivated", binId),
+                    String.format("ENTITY: Storage place with id %d", binId),
                     "PLACED: InventoryService::addSkuToBin"
             );
 
         // TODO BEFORE ADDING SKUS TO BIN HAVE TO CHECK IF THERE AREN'T ANY TASK
         // ADDING SKUS TO THAT BIN
 
-        if (bin.getMaxVolume() - bin.getOccupiedVolume() < request.volume())
+        if (bin.getMaxVolume() - bin.getOccupiedVolume() < neededVolume)
             throw new NotEnoughSpaceException(
                     String.format("ERROR: Not enough free available volume in bin with id %d", binId),
                     String.format("NOTENOUGHIN: Bin with id %d", binId),
                     "PLACED: InventoryService::addSkuToBin"
             );
 
-        if (bin.getMaxCount() - bin.getOccupiedCount() < request.count())
+        if (bin.getMaxCount() - bin.getOccupiedCount() < neededCount)
             throw new NotEnoughSpaceException(
                     String.format("ERROR: Not enough free available count in bin with id %d", binId),
                     String.format("NOTENOUGHIN: Bin with id %d", binId),
                     "PLACED: InventoryService::addSkuToBin"
             );
 
-        if (bin.getMaxWeight() - bin.getOccupiedWeight() < request.weight())
+        if (bin.getMaxWeight() - bin.getOccupiedWeight() < neededWeight)
             throw new NotEnoughSpaceException(
                     String.format("ERROR: Not enough free available weight in bin with id %d", binId),
                     String.format("NOTENOUGHIN: Bin with id %d", binId),
                     "PLACED: InventoryService::addSkuToBin"
             );
 
-
-
         if (balanceRepository.existsById(request.skuId()))
         {
-            Balance itemBalance = balanceRepository.getBySkuId(request.skuId());
-            itemBalance.increaseCount(request.count());
+            Balance itemBalance = balanceRepository.getBySkuId(sku.getSkuCode());
+            itemBalance.increaseCount(neededCount);
         }
         else
         {
-            CatalogueSku sku = catalogueSkuService.getSkuById(request.skuId());
-            Balance itemBalance = new Balance(sku, 0, request.count());
+            Balance itemBalance = new Balance(sku, 0, neededCount);
             balanceRepository.save(itemBalance);
         }
 
@@ -191,28 +192,27 @@ public class InventoryService {
         if (locationBalanceRepository.existsByLocationBalanceId(lbId))
         {
             LocationBalance locationBalance = locationBalanceRepository.getByLocationBalanceId(lbId);
-            locationBalance.increaseCount(request.count());
+            locationBalance.increaseCount(neededCount);
         }
         else
         {
-            Location loc = locationService.getLocationByIdEntity(binId);
-            CatalogueSku sku = catalogueSkuService.getSkuById(request.skuId());
+            Location location = locationService.getLocationByIdEntity(binId);
             LocationBalance locationBalance = new LocationBalance(
-                    new LocationBalanceId(binId, request.skuId()),
-                    loc, sku, 0, request.count());
+                    new LocationBalanceId(binId, sku.getSkuCode()),
+                    location, sku, 0, neededCount);
 
             locationBalanceRepository.save(locationBalance);
         }
 
 
-        bin.increaseOccupiedCount(request.count());
-        bin.increaseOccupiedVolume(request.volume());
-        bin.increaseOccupiedWeight(request.weight());
+        bin.increaseOccupiedCount(neededCount);
+        bin.increaseOccupiedVolume(neededVolume);
+        bin.increaseOccupiedWeight(neededWeight);
 
 
         // TODO ADD INTO EVERY HISTORY TABLE THIS UPDATE
         return mapper.locationBalanceToInventoryResponse(locationBalanceRepository.getByLocationBalanceId(
-                new LocationBalanceId(binId, request.skuId())));
+                new LocationBalanceId(binId, sku.getSkuCode())));
     }
 
     @Transactional
@@ -232,7 +232,9 @@ public class InventoryService {
                     "PLACED: InventoryService::addSkuToArea"
             );
 
-        if (!catalogueSkuService.getIsSkuActive(request.skuId()))
+        CatalogueSku sku = catalogueSkuService.getSkuById(request.skuId());
+
+        if (!sku.getIsActive())
             throw new NeededEntityDisabledException(
                     "ERROR: Request`s Sku is deactivated",
                     String.format("ENTITY: Sku with code %d", request.skuId()),
@@ -248,25 +250,24 @@ public class InventoryService {
 
         if (!storagePlaceService.getStoragePlaceById(areaId).isActive())
             throw new NeededEntityDisabledException(
-                    String.format("ERROR: Area`s storage place with id %d is deactivated", request.locationId()),
-                    String.format("ENTITY: Storage place with id %d", request.locationId()),
+                    String.format("ERROR: Area`s storage place with id %d is deactivated", areaId),
+                    String.format("ENTITY: Storage place with id %d", areaId),
                     "PLACED: InventoryService::addSkuToArea"
             );
 
-        if (balanceRepository.existsById(request.skuId()))
+        if (balanceRepository.existsById(sku.getSkuCode()))
         {
-            Balance balance = balanceRepository.getBySkuId(request.skuId());
+            Balance balance = balanceRepository.getBySkuId(sku.getSkuCode());
             balance.increaseCount(request.count());
         }
         else
         {
-            CatalogueSku sku = catalogueSkuService.getSkuById(request.skuId());
             Balance balance = new Balance(sku, 0, request.count());
             balanceRepository.save(balance);
         }
 
-        LocationBalance locationBalance;
         LocationBalanceId locationBalanceId = new LocationBalanceId(areaId, request.skuId());
+        LocationBalance locationBalance;
         if (locationBalanceRepository.existsByLocationBalanceId(locationBalanceId))
         {
             locationBalance = locationBalanceRepository.getByLocationBalanceId(locationBalanceId);
@@ -275,13 +276,9 @@ public class InventoryService {
         else
         {
             Location location = locationService.getLocationByIdEntity(areaId);
-            CatalogueSku sku = catalogueSkuService.getSkuById(request.skuId());
-
             locationBalance = new LocationBalance(locationBalanceId, location,
                     sku, 0, request.count());
             locationBalanceRepository.save(locationBalance);
-            return new InventoryDto.LocationInventoryResponse(locationMapper.toLocationResponse(location),
-                    catalogueSkuMapper.toCatalogueSkuResponse(sku), 0, request.count());
         }
 
         return mapper.locationBalanceToInventoryResponse(locationBalance);

@@ -20,17 +20,7 @@ public class InventoryDto {
     public record InventoryRequest(
             @NotNull
             @Min(value = 1)
-            Integer locationId,
-            @NotNull
-            @Min(value = 1)
             Integer skuId,
-            @NotNull
-            @Min(value = 0)
-            Integer volume,
-            @NotNull
-            @Min(value = 0)
-            Integer weight,
-            @NotNull
             @Min(value = 0)
             Integer count
     ){}

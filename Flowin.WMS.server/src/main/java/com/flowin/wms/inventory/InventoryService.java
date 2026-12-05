@@ -346,8 +346,8 @@ public class InventoryService {
 
         if (!locationBalanceRepository.existsByLocationBalanceId(lbIdFrom))
             throw new EntityNotFoundException(
-                    String.format("ERROR: There isn't area with id %d", areaIdFrom),
-                    String.format("ENTITY: Area with id %d", areaIdFrom),
+                    String.format("ERROR: There isn't location balance for areaFrom with id %d", areaIdFrom),
+                    String.format("ENTITY: Location balance for areaFrom with id %d", areaIdFrom),
                     "PLACED: InventoryService::putawaySkuToBin"
             );
 
@@ -382,35 +382,35 @@ public class InventoryService {
     @Transactional
     public InventoryDto.LocationInventoryResponse transferToBin(Integer binIdFrom, InventoryDto.RelocateRequest request)
     {
-
-        if (areaIdFrom == null || areaIdFrom < 1)
+        if (binIdFrom == null || binIdFrom < 1)
             throw new InvalidArgumentException(
-                    "ERROR: areaIdFrom was null or less than 1.",
-                    "ARGUMENT: areaIdFrom",
-                    "PLACED: InventoryService::putawayToBin"
+                    "ERROR: binIdFrom was null or less than 1.",
+                    "ARGUMENT: binIdFrom",
+                    "PLACED: InventoryService::transferToBin"
             );
 
         if (request == null)
             throw new InvalidArgumentException(
                     "ERROR: Request was null.",
                     "ARGUMENT: Request",
-                    "PLACED: InventoryService::putawayToBin"
+                    "PLACED: InventoryService::transferToBin"
             );
 
-        if (request.binIdTo() == null || request.binIdTo() < 1)
+        if (binIdFrom == request.binIdTo())
             throw new InvalidArgumentException(
-                    "ERROR: binId was null or less than 1.",
-                    "ARGUMENT: binId",
-                    "PLACED: InventoryService::putawayToBin"
+                    "ERROR: binIdTo and binIdFrom are the same. You can't transfer SKUs to exactly same bin",
+                    "ARGUMENT: binIdTo or binIdFrom",
+                    "PLACED: InventoryService::transferToBin"
             );
 
-        Bin bin = binService.getBinByIdEntity(request.binIdTo());
+        Bin binTo = binService.getBinByIdEntity(request.binIdTo());
+        Bin binFrom = binService.getBinByIdEntity(binIdFrom);
 
-        if (!bin.getIsActive())
+        if (!binTo.getIsActive())
             throw new NeededEntityDisabledException(
                     String.format("ERROR: Bin`s storage place with id %d is deactivated", request.binIdTo()),
                     String.format("ENTITY: Storage place with id %d", request.binIdTo()),
-                    "PLACED: InventoryService::putawayToBin"
+                    "PLACED: InventoryService::transferToBin"
             );
 
         CatalogueSku sku = catalogueSkuService.getSkuById(request.skuId());
@@ -422,44 +422,48 @@ public class InventoryService {
             throw new NeededEntityDisabledException(
                     "ERROR: Request`s Sku is deactivated",
                     String.format("ENTITY: Sku with code %d", sku.getSkuCode()),
-                    "PLACED: InventoryService::putawayToBin"
+                    "PLACED: InventoryService::transferToBin"
             ) ;
 
-        if (bin.getMaxVolume() - bin.getOccupiedVolume() < neededVolume)
+        if (binTo.getMaxVolume() - binTo.getOccupiedVolume() < neededVolume)
             throw new NotEnoughSpaceException(
                     String.format("ERROR: Not enough free available volume in bin with id %d", request.binIdTo()),
                     String.format("NOTENOUGHIN: Bin with id %d", request.binIdTo()),
-                    "PLACED: InventoryService::putawaySkuToBin"
+                    "PLACED: InventoryService::transferToBin"
             );
 
-        if (bin.getMaxCount() - bin.getOccupiedCount() < neededCount)
+        if (binTo.getMaxCount() - binTo.getOccupiedCount() < neededCount)
             throw new NotEnoughSpaceException(
                     String.format("ERROR: Not enough free available count in bin with id %d", request.binIdTo()),
                     String.format("NOTENOUGHIN: Bin with id %d", request.binIdTo()),
-                    "PLACED: InventoryService::putawaySkuToBin"
+                    "PLACED: InventoryService::transferToBin"
             );
 
-        if (bin.getMaxWeight() - bin.getOccupiedWeight() < neededWeight)
+        if (binTo.getMaxWeight() - binTo.getOccupiedWeight() < neededWeight)
             throw new NotEnoughSpaceException(
                     String.format("ERROR: Not enough free available weight in bin with id %d", request.binIdTo()),
                     String.format("NOTENOUGHIN: Bin with id %d", request.binIdTo()),
-                    "PLACED: InventoryService::putawaySkuToBin"
+                    "PLACED: InventoryService::transferToBin"
             );
 
         // doesn't need because that sku already exists in item_balances.
-//        balanceRepository.getBySkuId(sku.getSkuCode()).increaseCount(request.count());
+        // balanceRepository.getBySkuId(sku.getSkuCode()).increaseCount(request.count());
 
-        LocationBalanceId lbIdFrom = new LocationBalanceId(areaIdFrom, sku.getSkuCode());
+        LocationBalanceId lbIdFrom = new LocationBalanceId(binIdFrom, sku.getSkuCode());
 
         if (!locationBalanceRepository.existsByLocationBalanceId(lbIdFrom))
             throw new EntityNotFoundException(
-                    String.format("ERROR: There isn't area with id %d", areaIdFrom),
-                    String.format("ENTITY: Area with id %d", areaIdFrom),
-                    "PLACED: InventoryService::putawaySkuToBin"
+                    String.format("ERROR: There isn't location balance for binFrom with id %d", binIdFrom),
+                    String.format("ENTITY: Location balance for binFrom with id %d", binIdFrom),
+                    "PLACED: InventoryService::transferToBin"
             );
 
         locationBalanceRepository.getByLocationBalanceId(
-                new LocationBalanceId(areaIdFrom, sku.getSkuCode())).decreaseCount(neededCount);
+                new LocationBalanceId(binIdFrom, sku.getSkuCode())).decreaseCount(neededCount);
+
+        binFrom.decreaseOccupiedCount(neededCount);
+        binFrom.decreaseOccupiedVolume(neededVolume);
+        binFrom.decreaseOccupiedWeight(neededWeight);
 
         LocationBalanceId lbIdTo = new LocationBalanceId(request.binIdTo(), sku.getSkuCode());
         LocationBalance locationBalanceTo;
@@ -476,9 +480,9 @@ public class InventoryService {
             locationBalanceRepository.save(locationBalanceTo);
         }
 
-        bin.increaseOccupiedCount(neededCount);
-        bin.increaseOccupiedVolume(neededVolume);
-        bin.increaseOccupiedWeight(neededWeight);
+        binTo.increaseOccupiedCount(neededCount);
+        binTo.increaseOccupiedVolume(neededVolume);
+        binTo.increaseOccupiedWeight(neededWeight);
 
         // TODO add this putaway into movement history when it will exist
 

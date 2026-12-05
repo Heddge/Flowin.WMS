@@ -52,14 +52,14 @@ public class InventoryController {
     }
 
     @PostMapping("/api/areas/{id}/putaway")
-    public ResponseEntity<InventoryDto.LocationInventoryResponse> putawaySkuToBin(@Valid @PathVariable("id") Integer id, @Valid @RequestBody InventoryDto.RelocateRequest request)
+    public ResponseEntity<InventoryDto.LocationInventoryResponse> putawaySkuToBin(@Valid @PathVariable("id") Integer areaIdFrom, @Valid @RequestBody InventoryDto.RelocateRequest request)
     {
-        return ResponseEntity.status(200).body(service.putawayToBin(id, request));
+        return ResponseEntity.status(200).body(service.putawayToBin(areaIdFrom, request));
     }
 
     @PostMapping("/api/bins/{id}/transfer")
-    public ResponseEntity<InventoryDto.LocationInventoryResponse> transferSkuToBin(@Valid @PathVariable("id") Integer id, @Valid @RequestBody InventoryDto.RelocateRequest request)
+    public ResponseEntity<InventoryDto.LocationInventoryResponse> transferSkuToBin(@Valid @PathVariable("id") Integer binIdFrom, @Valid @RequestBody InventoryDto.RelocateRequest request)
     {
-        return ResponseEntity.status(200).body(service.transferToBin(id, request));
+        return ResponseEntity.status(200).body(service.transferToBin(binIdFrom, request));
     }
 }

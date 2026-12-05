@@ -19,22 +19,18 @@ public class Bin
     @Id
     @Column(name = "bin_id")
     Long binId;
-
     @NotNull
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bin_id")
     @MapsId
     StoragePlace storagePlace;
-
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shelf_id")
     Shelf shelf;
-
     @NotNull
     @Column(name = "last_used_at")
     Instant lastUsedAt;
-
     @NotNull
     @Min(value = 0)
     @Column(name = "occupied_volume")

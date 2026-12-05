@@ -49,6 +49,12 @@ public class CatalogueSkuService {
         return response.get();
     }
 
+    @Transactional
+    public Boolean getIsSkuActive(Integer skuId)
+    {
+        return repository.getIsActiveById(skuId);
+    }
+
     @Transactional(readOnly = true)
     public List<CatalogueSku> getAllSkus()
     {

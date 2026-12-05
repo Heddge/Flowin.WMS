@@ -133,6 +133,13 @@ public class InventoryService {
                     "PLACED: InventoryService::addSkuToBin"
             );
 
+        if (!catalogueSkuService.getIsSkuActive(request.skuId()))
+            throw new NeededEntityDisabledException(
+                    "ERROR: Request`s Sku is deactivated",
+                    String.format("ENTITY: Sku with code %d", request.skuId()),
+                    "PLACED: InventoryService::addSkuToBin"
+            ) ;
+
         Bin bin = binService.getBinByIdEntity(binId);
 
         if (!bin.getStoragePlace().getIsActive())
@@ -166,6 +173,8 @@ public class InventoryService {
                     "PLACED: InventoryService::addSkuToBin"
             );
 
+
+
         if (balanceRepository.existsById(request.skuId()))
         {
             Balance itemBalance = balanceRepository.getBySkuId(request.skuId());
@@ -178,9 +187,10 @@ public class InventoryService {
             balanceRepository.save(itemBalance);
         }
 
-        if (locationBalanceRepository.existsByLocationBalanceId(new LocationBalanceId(binId, request.skuId())))
+        LocationBalanceId lbId = new LocationBalanceId(binId, request.skuId());
+        if (locationBalanceRepository.existsByLocationBalanceId(lbId))
         {
-            LocationBalance locationBalance = locationBalanceRepository.getByLocationId(binId);
+            LocationBalance locationBalance = locationBalanceRepository.getByLocationBalanceId(lbId);
             locationBalance.increaseCount(request.count());
         }
         else
@@ -222,6 +232,13 @@ public class InventoryService {
                     "PLACED: InventoryService::addSkuToArea"
             );
 
+        if (!catalogueSkuService.getIsSkuActive(request.skuId()))
+            throw new NeededEntityDisabledException(
+                    "ERROR: Request`s Sku is deactivated",
+                    String.format("ENTITY: Sku with code %d", request.skuId()),
+                    "PLACED: InventoryService::addSkuToArea"
+            ) ;
+
         if (!areaService.isAreaExists(areaId))
             throw new EntityNotFoundException(
                     "ERROR: Area doesn't exist",
@@ -248,24 +265,25 @@ public class InventoryService {
             balanceRepository.save(balance);
         }
 
+        LocationBalance locationBalance;
         LocationBalanceId locationBalanceId = new LocationBalanceId(areaId, request.skuId());
         if (locationBalanceRepository.existsByLocationBalanceId(locationBalanceId))
         {
-            LocationBalance locationBalance =  locationBalanceRepository.getByLocationBalanceId(locationBalanceId);
+            locationBalance = locationBalanceRepository.getByLocationBalanceId(locationBalanceId);
             locationBalance.increaseCount(request.count());
         }
         else
         {
             Location location = locationService.getLocationByIdEntity(areaId);
             CatalogueSku sku = catalogueSkuService.getSkuById(request.skuId());
-            LocationBalance locationBalance = new LocationBalance(locationBalanceId, location,
+
+            locationBalance = new LocationBalance(locationBalanceId, location,
                     sku, 0, request.count());
             locationBalanceRepository.save(locationBalance);
             return new InventoryDto.LocationInventoryResponse(locationMapper.toLocationResponse(location),
                     catalogueSkuMapper.toCatalogueSkuResponse(sku), 0, request.count());
         }
 
-        return new InventoryDto.LocationInventoryResponse(locationService.getLocationById(areaId),
-                catalogueSkuService.getSkuByIdDto(request.skuId()), 0, request.count());
+        return mapper.locationBalanceToInventoryResponse(locationBalance);
     }
 }

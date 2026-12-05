@@ -21,7 +21,19 @@ public class InventoryDto {
             @NotNull
             @Min(value = 1)
             Integer skuId,
-            @Min(value = 0)
+            @NotNull
+            @Min(value = 1)
+            Integer count
+    ){}
+    public record RelocateRequest(
+            @NotNull
+            @Min(value = 1)
+            Integer binIdTo,
+            @NotNull
+            @Min(value = 1)
+            Integer skuId,
+            @NotNull
+            @Min(value = 1)
             Integer count
     ){}
 }

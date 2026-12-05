@@ -188,4 +188,9 @@ public class Bin
         this.getStoragePlace().deactivate();
         return true;
     }
+
+    public Boolean getIsActive()
+    {
+        return this.getStoragePlace().getIsActive();
+    }
 }

@@ -70,11 +70,30 @@ public class LocationBalance {
         if (requestedCount == null || requestedCount < 0)
             throw new InvalidArgumentException(
                     "ERROR: Invalid count for increasing.",
-                    "ARGUMENT: Requested to increase count of skus",
+                    "ARGUMENT: Requested to increase count of SKUs",
                     "PLACED: Entity-method."
             );
 
         count += requestedCount;
+    }
+
+    public void decreaseCount(Integer requestedCount)
+    {
+        if (requestedCount == null || requestedCount < 0)
+            throw new InvalidArgumentException(
+                    "ERROR: Invalid count for decreasing.",
+                    "ARGUMENT: Requested to decrease count of SKUs",
+                    "PLACED: Entity-method."
+            );
+
+        if (this.getCount() - requestedCount < 0)
+            throw new InvalidArgumentException(
+                    "ERROR: Invalid count for decreasing (count - requested count < 0).",
+                    "ARGUMENT: Requested to decrease count of SKUs",
+                    "PLACED: Entity-method."
+            );
+
+        this.count -= requestedCount;
     }
 
     public void increaseReservedCount(Integer requestedReservedCount)

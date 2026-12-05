@@ -38,16 +38,28 @@ public class InventoryController {
     {
         return ResponseEntity.ok().body(service.getAreaBalance(binId));
     }
-
-    @PostMapping("/api/bins/{id}/add-sku")
-    public ResponseEntity<InventoryDto.LocationInventoryResponse> addSkuToBin(@Valid @PathVariable("id") Integer id, @Valid @RequestBody InventoryDto.InventoryRequest request)
-    {
-        return ResponseEntity.status(201).body(service.addSkuToBin(id, request));
-    }
+//
+//    @PostMapping("/api/bins/{id}/add-sku")
+//    public ResponseEntity<InventoryDto.LocationInventoryResponse> addSkuToBin(@Valid @PathVariable("id") Integer id, @Valid @RequestBody InventoryDto.InventoryRequest request)
+//    {
+//        return ResponseEntity.status(201).body(service.addSkuToBin(id, request));
+//    }
 
     @PostMapping("/api/areas/{id}/add-sku")
     public ResponseEntity<InventoryDto.LocationInventoryResponse> addSkuToArea(@Valid @PathVariable("id") Integer id, @Valid @RequestBody InventoryDto.InventoryRequest request)
     {
         return ResponseEntity.status(201).body(service.addSkuToArea(id, request));
+    }
+
+    @PostMapping("/api/areas/{id}/putaway")
+    public ResponseEntity<InventoryDto.LocationInventoryResponse> putawaySkuToBin(@Valid @PathVariable("id") Integer id, @Valid @RequestBody InventoryDto.RelocateRequest request)
+    {
+        return ResponseEntity.status(200).body(service.putawayToBin(id, request));
+    }
+
+    @PostMapping("/api/bins/{id}/transfer")
+    public ResponseEntity<InventoryDto.LocationInventoryResponse> transferSkuToBin(@Valid @PathVariable("id") Integer id, @Valid @RequestBody InventoryDto.RelocateRequest request)
+    {
+        return ResponseEntity.status(200).body(service.transferToBin(id, request));
     }
 }

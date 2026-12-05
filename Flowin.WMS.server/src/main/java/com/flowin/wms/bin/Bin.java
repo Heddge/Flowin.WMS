@@ -174,7 +174,68 @@ public class Bin
             );
 
         this.occupiedWeight += value;
+
     }
+
+
+    public void decreaseOccupiedCount(Integer value)
+    {
+        if (value == null || value < 0)
+            throw new InvalidArgumentException(
+                    "ERROR: Invalid count for decreasing (was null or less than 0).",
+                    "ARGUMENT: Requested to decrease count of SKUs",
+                    "PLACED: Entity-method."
+            );
+
+        if (this.occupiedCount - value < 0)
+            throw new InvalidArgumentException(
+                    "ERROR: Invalid count for decreasing (occupiedCount + value > maxCount).",
+                    "ARGUMENT: Requested to decrease occupiedCount of SKUs",
+                    "PLACED: Entity-method."
+            );
+
+        this.occupiedCount -= value;
+    }
+
+    public void decreaseOccupiedVolume(Integer value)
+    {
+        if (value == null || value < 0)
+            throw new InvalidArgumentException(
+                    "ERROR: Invalid volume for decreasing (was null or less than 0).",
+                    "ARGUMENT: Requested to decrease occupiedVolume of SKUs",
+                    "PLACED: Entity-method."
+            );
+
+        if (this.occupiedVolume - value < 0)
+            throw new InvalidArgumentException(
+                    "ERROR: Invalid volume for increasing (occupiedVolume - value < 0).",
+                    "ARGUMENT: Requested to increase volume of SKUs",
+                    "PLACED: Entity-method."
+            );
+
+        this.occupiedVolume -= value;
+    }
+
+
+    public void decreaseOccupiedWeight(Integer value)
+    {
+        if (value == null || value < 0)
+            throw new InvalidArgumentException(
+                    "ERROR: Invalid weight for decreasing (was null or less than 0).",
+                    "ARGUMENT: Requested to decrease occupiedWeight of SKUs",
+                    "PLACED: Entity-method."
+            );
+
+        if (this.occupiedWeight - value < 0)
+            throw new InvalidArgumentException(
+                    "ERROR: Invalid weight for decreasing (occupiedWeight - value < 0).",
+                    "ARGUMENT: Requested to decrease weight of SKUs",
+                    "PLACED: Entity-method."
+            );
+
+        this.occupiedWeight -= value;
+    }
+
 
     public Boolean deactivateBin()
     {

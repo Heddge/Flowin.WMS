@@ -39,8 +39,9 @@ public class Rack {
         return isActive;
     }
 
-    public void deactivateRack()
+    public Boolean deactivateRack()
     {
         this.isActive = false;
+        return true;
     }
 }

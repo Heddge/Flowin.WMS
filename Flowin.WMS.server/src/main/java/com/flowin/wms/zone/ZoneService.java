@@ -4,6 +4,7 @@ import com.flowin.wms.exception.EntityNotFoundException;
 import com.flowin.wms.exception.InvalidArgumentException;
 import com.flowin.wms.exception.NeededEntityDisabledException;
 import com.flowin.wms.exception.PresenceOfDependentEntitiesException;
+import com.flowin.wms.rack.Rack;
 import com.flowin.wms.rack.RackService;
 import com.flowin.wms.skucategory.SkuCategory;
 import com.flowin.wms.skucategory.SkuCategoryService;
@@ -24,17 +25,15 @@ public class ZoneService {
     private final WorkAreaService workAreaService;
     private final SkuCategoryService skuCategoryService;
     private final WarehouseService warehouseService;
-    private final RackService rackService;
 
     public ZoneService(ZoneRepository repo, ZoneMapper map, WorkAreaService was,
-                       SkuCategoryService scs, WarehouseService ws, RackService rService)
+                       SkuCategoryService scs, WarehouseService ws)
     {
         repository = repo;
         mapper = map;
         workAreaService = was;
         skuCategoryService = scs;
         warehouseService = ws;
-        rackService = rService;
     }
 
     @Transactional(readOnly = true)
@@ -119,12 +118,12 @@ public class ZoneService {
 
         if (response.isEmpty())
             throw new EntityNotFoundException(
-                    String.format("ERROR: Entity with id %d not found", id),
-                    String.format("ENTITY: Zone with id %d", id),
+                    String.format("ERROR: Entity with id %d not found", zoneId),
+                    String.format("ENTITY: Zone with id %d", zoneId),
                     "PLACED: ZoneService::deactivateZone."
             );
 
-        repository.getRelatedRacks(zoneId).stream().map(x->rackService.deactivateRack(x.getRackId()));
+        repository.getRelatedRacks(zoneId).stream().map(Rack::deactivateRack);
         response.get().deactivateZone();
         return mapper.toZoneResponse(response.get());
     }

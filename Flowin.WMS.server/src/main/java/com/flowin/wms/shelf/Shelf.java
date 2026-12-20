@@ -38,8 +38,9 @@ public class Shelf {
         return isActive;
     }
 
-    public void deactivateShelf()
+    public Boolean deactivateShelf()
     {
         this.isActive = false;
+        return true;
     }
 }

@@ -16,15 +16,12 @@ public class RackService {
     private final RackRepository repository;
     private final ZoneService zoneService;
     private final RackMapper mapper;
-    private final ShelfService shelfService;
 
-    public RackService(RackRepository repo, RackMapper map, ZoneService _zoneService,
-                       ShelfService sService)
+    public RackService(RackRepository repo, RackMapper map, ZoneService _zoneService)
     {
         repository = repo;
         mapper = map;
         zoneService = _zoneService;
-        shelfService = sService;
     }
 
     @Transactional(readOnly = true)
@@ -105,7 +102,7 @@ public class RackService {
                     "PLACED: RackService::deactivateRack."
             );
 
-        repository.getRelatedShelves(rackId).stream().map(x->shelfService.deactivateShelf(x.getShelfId()));
+        repository.getRelatedShelves(rackId).stream().map(Shelf::deactivateShelf);
         response.get().deactivateRack();
         return mapper.toRackResponse(response.get());
     }

@@ -102,7 +102,7 @@ public class RackService {
                     "PLACED: RackService::deactivateRack."
             );
 
-        repository.getRelatedShelves(rackId).stream().map(Shelf::deactivateShelf);
+        repository.getRelatedShelves(rackId).forEach(Shelf::deactivateShelf);
         response.get().deactivateRack();
         return mapper.toRackResponse(response.get());
     }

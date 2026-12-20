@@ -108,7 +108,7 @@ public class ShelfService {
 //                    "PLACED: ShelfService::deactivateShelf"
 //            );
 
-        repository.getRelatedBins(shelfId).stream().map(Bin::deactivateBin);
+        repository.getRelatedBins(shelfId).forEach(Bin::deactivateBin);
         response.get().deactivateShelf();
         return mapper.toShelfResponse(response.get());
     }

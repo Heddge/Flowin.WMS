@@ -123,7 +123,7 @@ public class ZoneService {
                     "PLACED: ZoneService::deactivateZone."
             );
 
-        repository.getRelatedRacks(zoneId).stream().map(Rack::deactivateRack);
+        repository.getRelatedRacks(zoneId).forEach(Rack::deactivateRack);
         response.get().deactivateZone();
         return mapper.toZoneResponse(response.get());
     }

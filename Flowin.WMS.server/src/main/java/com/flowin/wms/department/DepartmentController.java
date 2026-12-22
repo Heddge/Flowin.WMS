@@ -12,6 +12,10 @@ import java.util.List;
 public class DepartmentController {
     private final DepartmentService service;
 
+    public DepartmentController(DepartmentService service) {
+        this.service = service;
+    }
+
     @GetMapping("/api/departments")
     public ResponseEntity<List<DepartmentDto.DepartmentResponse>> getDepartments()
     {
@@ -19,7 +23,7 @@ public class DepartmentController {
     }
 
     @GetMapping("/api/departments/{id}")
-    public ResponseEntity<List<DepartmentDto.DepartmentResponse>> getDepartmentById(@Valid @PathVariable("id") Integer id)
+    public ResponseEntity<DepartmentDto.DepartmentResponse> getDepartmentById(@Valid @PathVariable("id") Integer id)
     {
         return ResponseEntity.status(200).body(service.getDepartmentById(id));
     }

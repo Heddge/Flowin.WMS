@@ -14,7 +14,6 @@ public class WorkerDto {
             @Min(value = 1)
             Integer workerId,
             @NotNull
-            @Min(value = 1)
             Department department,
             @NotNull
             WorkerRole role,
@@ -31,4 +30,24 @@ public class WorkerDto {
             @NotNull
             Timestamp unemployedAt
     ){}
+    public record WorkerRequest(
+            @NotNull
+            @Min(value = 1)
+            Integer departmentId,
+            @NotNull
+            @Min(value = 1)
+            Integer workerRoleId,
+            @NotNull
+            @NotBlank
+            @Column(length = 50)
+            String firstName,
+            @NotNull
+            @NotBlank
+            @Column(length = 50)
+            String secondName,
+            @NotNull
+            Timestamp employedAt,
+            @NotNull
+            Timestamp unemployedAt
+    )    {}
 }
